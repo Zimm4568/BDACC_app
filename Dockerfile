@@ -1,31 +1,18 @@
-
-# Use Python 3.12 to match the application requirements
 FROM python:3.12-slim
 
-# Set working directory
 WORKDIR /app
 
-# Prevent Python from generating unnecessary cache files
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PORT=8080
 
-# Copy dependencies first for Docker layer caching
 COPY requirements.txt .
-
-# Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application code
+# Keep the app entry point and its CSV datasets at the paths expected by the app.
 COPY BDACC_proj_1.py .
-
-# Copy the historical F1 datasets
 COPY data/ ./data/
 
-# Cloud Run uses the PORT environment variable
-ENV PORT=8080
-
-# Expose the application port
 EXPOSE 8080
 
-# Start Streamlit
-CMD ["sh", "-c", "streamlit run BDACC_proj_1.py --server.address=0.0.0.0 --server.port=${PORT} --server.headless=true"]
+CMD ["sh", "-c", "streamlit run BDACC_proj_1.py --server.address=0.0.0.0 --server.port=${PORT:-8080} --server.headless=true"]
