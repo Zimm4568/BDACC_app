@@ -1,0 +1,7 @@
+# Replace this with the ID of a Google Cloud project you own.
+project_id      = "YOUR-GCP-PROJECT-ID"
+gcp_region      = "us-central1"
+repository_name = "bdacc-images"
+service_name    = "bdacc-app"
+image_name      = "bdacc-app"
+image_tag       = "latest"
