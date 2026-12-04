@@ -1,0 +1,88 @@
+## AWS and Google Cloud Terraform (written for the final project)
+
+The Azure Terraform configuration in the repository is the configuration used to deploy
+the application. The AWS and Google Cloud configurations below are included to show how
+the same Streamlit application could be hosted on two other cloud platforms. They are
+written Terraform configurations; they have **not** been deployed.
+
+### Multi-cloud architecture
+
+| Cloud provider | Application hosting | Container image storage | Purpose |
+|---|---|---|---|
+| Microsoft Azure | Azure App Service | App Service deployment package / configured app source | Deployed application |
+| Amazon Web Services (AWS) | AWS App Runner | Amazon Elastic Container Registry (ECR) | Terraform design only; not deployed |
+| Google Cloud Platform (GCP) | Cloud Run | Artifact Registry | Terraform design only; not deployed |
+
+Both AWS and GCP configurations use the repository's Docker-based application approach.
+The container listens on port `8080`, and the Streamlit health-check endpoint is
+`/_stcore/health`.
+
+### AWS Terraform
+
+Files are located in `terraform/aws/`.
+
+The AWS configuration describes these resources:
+
+- **Amazon ECR repository:** stores the application's Docker image.
+- **IAM access role:** allows App Runner to authenticate to ECR and pull the image.
+- **AWS App Runner service:** runs the container and provides a public application URL.
+- **Health check:** checks the Streamlit endpoint at `/_stcore/health`.
+
+To check the Terraform syntax locally (without creating AWS resources):
+
+```bash
+cd terraform/aws
+terraform init
+terraform validate
+```
+
+The example variable file is `terraform.tfvars.example`. Copy it to `terraform.tfvars`
+if you want to customize the values. The default AWS region is `us-east-1`.
+
+If this configuration were deployed, the Docker image would first need to be built and
+pushed to the ECR repository. App Runner cannot start the application until the image
+tag referenced in Terraform exists in ECR. The ECR repository URL is available from the
+`ecr_repository_url` output.
+
+### Google Cloud Platform Terraform
+
+Files are located in `terraform/gcp/`.
+
+The GCP configuration describes these resources:
+
+- **Google Cloud APIs:** enables Artifact Registry and Cloud Run for the project.
+- **Artifact Registry repository:** stores the application's Docker image.
+- **Cloud Run service:** runs the container, scales down to zero when idle, and provides
+  a public application URL.
+- **Cloud Run IAM binding:** allows public users to access the application.
+
+To check the Terraform syntax locally (without creating GCP resources):
+
+```bash
+cd terraform/gcp
+terraform init
+terraform validate
+```
+
+Copy `terraform.tfvars.example` to `terraform.tfvars` and replace
+`YOUR-GCP-PROJECT-ID` with a real Google Cloud project ID before planning. The default
+region is `us-central1`.
+
+If this configuration were deployed, the Docker image would first need to be built and
+pushed to the Artifact Registry repository. Cloud Run cannot start the application until
+the image tag referenced in Terraform exists. The expected image URI is available from
+the `container_image_uri` output.
+
+### Deployment status and project scope
+
+- **Azure:** deployed using the existing Azure Terraform configuration in the repository.
+- **AWS:** Terraform configuration written for the assignment; not deployed.
+- **GCP:** Terraform configuration written for the assignment; not deployed.
+
+The AWS and GCP files are included to document the resources and relationships that
+would be used to host the same application on those platforms. No AWS or GCP resources
+need to be created for this assignment.
+
+The AWS and GCP configurations are separate Terraform root modules. Run Terraform
+commands from their respective folders; do not run `terraform apply` in those folders
+for this assignment.
